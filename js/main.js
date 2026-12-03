@@ -3,7 +3,9 @@ import {
   FIRST_DAY, LAST_DAY, getToday, getStatus, isUnlocked, isToday,
   daysUntilUnlock, pluralDays,
 } from './calendar.js';
-import { normalizeTrackId, isPlaceholder } from './player.js';
+import {
+  normalizeTrackId, isPlaceholder, trackUrl, mountPlayer, destroyPlayer,
+} from './player.js';
 
 // A fixed "random" door order, like a real advent calendar.
 // Door 24 (the double-size finale) sits in the middle of the pack.
@@ -19,6 +21,20 @@ const state = {
 
 const $ = (selector) => document.querySelector(selector);
 const doorsEl = $('#doors');
+const modal = $('#modal');
+const modalBody = $('#modal-body');
+let returnFocusTo = null;
+
+/** Tiny DOM builder: h('p', { class: 'x' }, 'text', childNode). Text is never parsed as HTML. */
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === false || value == null) continue;
+    el.setAttribute(key, value === true ? '' : value);
+  }
+  el.append(...children.flat().filter((c) => c != null && c !== false));
+  return el;
+}
 
 // ---------------------------------------------------------------- data
 
@@ -188,12 +204,100 @@ function rejectLockedDoor(button) {
   toast(`Opens in ${pluralDays(info.daysLeft)} 🔒`);
 }
 
+// ---------------------------------------------------------------- modal
+
+function buildCard(day) {
+  const song = state.songsByDay.get(day);
+  const dayLabel = h('p', { class: 'modal__day' }, `Day ${day}`);
+
+  if (!song || song.comingSoon) {
+    return [
+      dayLabel,
+      h('h2', { id: 'modal-title', class: 'modal__title' }, 'Coming soon 🎁'),
+      h('p', { class: 'modal__note' }, 'This drop is still being wrapped. Check back soon!'),
+    ];
+  }
+
+  return [
+    dayLabel,
+    song.genres.length > 0 && h('ul', { class: 'tags', 'aria-label': 'Genre' },
+      song.genres.map((g) => h('li', { class: 'tag' }, g))),
+    h('h2', { id: 'modal-title', class: 'modal__title' }, song.title ?? ''),
+    h('p', { class: 'modal__artist' }, song.artist ?? ''),
+    song.note && h('p', { class: 'modal__note' }, song.note),
+    h('div', { class: 'modal__player', 'data-player': true }),
+    h('p', { class: 'modal__hint' },
+      'Hearing a 30s preview? Log in to Spotify in this browser, or open it in the app ↓'),
+    h('div', { class: 'modal__actions' },
+      h('a', { class: 'btn btn--primary', href: trackUrl(song.trackId), target: '_blank', rel: 'noopener' },
+        'Open in Spotify')),
+  ];
+}
+
+function showCard(day) {
+  destroyPlayer(); // never two tracks at once
+  modalBody.replaceChildren(...buildCard(day).filter(Boolean));
+  modal.dataset.day = day;
+  modal.classList.toggle('modal--finale', day === LAST_DAY);
+
+  const song = state.songsByDay.get(day);
+  const slot = modalBody.querySelector('[data-player]');
+  if (slot && song) mountPlayer(slot, song.trackId, `Spotify player: ${song.title} by ${song.artist}`);
+
+  if (!modal.open) modal.showModal();
+  modal.querySelector('.modal__close').focus();
+}
+
+function openDoor(button) {
+  const day = Number(button.dataset.day);
+  if (!modal.open) returnFocusTo = button;
+  showCard(day);
+}
+
+function closeModal() {
+  if (modal.open) modal.close(); // cleanup runs in the 'close' handler
+}
+
+function onModalClosed() {
+  destroyPlayer();
+  modalBody.replaceChildren();
+  delete modal.dataset.day;
+  returnFocusTo?.focus();
+  returnFocusTo = null;
+}
+
+/** Keeps Tab / Shift+Tab inside the modal. */
+function trapFocus(event) {
+  if (event.key !== 'Tab') return;
+  const focusable = [...modal.querySelectorAll('a[href], button, iframe, [tabindex]:not([tabindex="-1"])')];
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 // ---------------------------------------------------------------- wiring
 
 function onDoorClick(event) {
   const button = event.target.closest('.door');
   if (!button) return;
   if (button.classList.contains('is-locked')) rejectLockedDoor(button);
+  else openDoor(button);
+}
+
+function wireModal() {
+  modal.addEventListener('close', onModalClosed);
+  modal.addEventListener('keydown', trapFocus);
+  modal.addEventListener('click', (event) => {
+    // A click on the <dialog> itself (not the card) is a click on the backdrop.
+    if (event.target === modal || event.target.closest('[data-close]')) closeModal();
+  });
 }
 
 async function boot() {
@@ -201,6 +305,7 @@ async function boot() {
   renderDoors();
   doorsEl.addEventListener('click', onDoorClick);
   doorsEl.addEventListener('animationend', (e) => e.target.classList?.remove('is-shaking'));
+  wireModal();
 
   state.data = { year: null, playlistId: '', songs: [], ...(await loadData()) };
   if (!Number.isInteger(state.data.year)) state.data.year = null;

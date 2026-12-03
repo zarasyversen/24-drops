@@ -22,3 +22,29 @@ export function normalizeTrackId(value, kind = 'track') {
 
 export const trackUrl = (id) => `https://open.spotify.com/track/${id}`;
 export const playlistUrl = (id) => `https://open.spotify.com/playlist/${id}`;
+
+// Only one embed exists at a time, so two tracks can never play together.
+let currentEmbed = null;
+
+/** Creates the Spotify embed for `trackId` inside `container`, replacing any previous one. */
+export function mountPlayer(container, trackId, title = 'Spotify player') {
+  destroyPlayer();
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`;
+  iframe.width = '100%';
+  iframe.height = '152';
+  iframe.setAttribute('frameborder', '0');
+  iframe.loading = 'lazy';
+  iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  iframe.title = title;
+  iframe.className = 'player';
+  container.append(iframe);
+  currentEmbed = iframe;
+  return iframe;
+}
+
+/** Removes the current embed (which stops playback). */
+export function destroyPlayer() {
+  currentEmbed?.remove();
+  currentEmbed = null;
+}
