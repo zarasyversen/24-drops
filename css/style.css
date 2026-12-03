@@ -81,11 +81,15 @@ a { color: var(--ice); }
   padding: clamp(2rem, 6vw, 4rem) 1rem 1rem;
 }
 
+/* Three stacked lines: a huge "RAVE", a small "around the", then "Christmas Tree". */
 .title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.4rem, 6vw + 1.1rem, 6rem);
+  font-size: clamp(2.6rem, 5vw + 1.3rem, 5rem);
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: var(--text);
@@ -95,44 +99,67 @@ a { color: var(--ice); }
     0 0 48px rgb(255 42 95 / 0.35);
 }
 
-/* Two lines on small phones ("Rave Around / the Christmas Tree"); one line when it fits. */
-.title__line { display: block; }
-
-@media (min-width: 900px) {
-  .title__line { display: inline; }
+.title__rave {
+  font-size: 2.1em;
+  line-height: 0.85;
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 0 8px rgb(255 42 95 / 0.95),
+    0 0 30px rgb(255 42 95 / 0.65),
+    0 0 70px rgb(255 42 95 / 0.4);
 }
 
-.title__tree { text-shadow: none; font-size: 0.85em; }
-.nowrap { white-space: nowrap; }
+/* The 🎄 only shows on desktop, where "Tree" gets its own line and has room for it. */
+.title__tree { display: none; }
 
-.tagline {
-  margin: 0.75rem 0 0;
-  font-size: clamp(1rem, 0.5vw + 0.9rem, 1.25rem);
-  font-style: italic;
-  color: var(--ice);
-  text-shadow: 0 0 12px rgb(110 243 255 / 0.5);
+.title__small {
+  margin: 0.15em 0 0.1em;
+  font-size: 0.45em;
+  letter-spacing: 0.4em;
+  padding-left: 0.4em; /* balances the trailing letter-spacing so it stays centred */
+}
+
+
+/* "Rave" strobes on hover, in time with the music: one flash per beat at 128 BPM
+   (≈2.1 flashes a second, under the WCAG limit of 3). White, never red, and only for
+   mouse users who haven't asked for reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .title__rave:hover { animation: strobe var(--beat) linear infinite; }
+}
+
+@keyframes strobe {
+  0%, 18% {
+    color: #fff;
+    text-shadow:
+      0 0 4px #fff,
+      0 0 16px #fff,
+      0 0 40px rgb(255 255 255 / 0.8),
+      0 0 90px rgb(255 255 255 / 0.5);
+  }
+  19%, 100% {
+    color: rgb(243 241 255 / 0.55);
+    text-shadow: 0 0 6px rgb(255 42 95 / 0.5);
+  }
 }
 
 .status {
   display: inline-block;
   margin: 1.25rem 0 0;
-  padding: 0.35rem 1rem;
-  border: 1px solid rgb(43 255 154 / 0.5);
+  padding: 0.35rem 1.1rem;
+  border: 1px solid rgb(255 42 95 / 0.55);
   border-radius: 999px;
   font-family: var(--font-display);
   font-size: 1.5rem;
   letter-spacing: 0.06em;
-  color: var(--neon-green);
-  text-shadow: 0 0 10px rgb(43 255 154 / 0.6);
+  color: var(--text);
+  text-shadow: 0 0 10px rgb(255 42 95 / 0.6);
 }
-
-body[data-phase='countdown'] .status { color: var(--ice); border-color: rgb(110 243 255 / 0.5); }
 
 .playlist-cta { margin-top: 1.25rem; }
 
 .banner {
   max-width: 40rem;
-  margin: 0.5rem auto 0;
+  margin: 1.25rem auto 0;
   padding: 0.85rem 1.25rem;
   border: 1px solid var(--gold);
   border-radius: var(--radius);
@@ -336,10 +363,24 @@ body[data-phase='countdown'] .status { color: var(--ice); border-color: rgb(110 
 }
 
 /* Door 24: the double-size gold finale. */
+/* Door 24 is pinned to the bottom-right corner (2×2); decorative tiles take the other corners.
+   3 columns: 23 doors + finale = 9 full rows, no tiles.
+   4 columns: 7 rows, one tile top-left (diagonal from the finale).
+   6 columns: 5 rows, tiles top-left, top-right and bottom-left. */
 .door--finale {
-  grid-column: span 2;
-  grid-row: span 2;
+  grid-area: 8 / 2 / span 2 / span 2;
   aspect-ratio: auto;
+}
+
+@media (min-width: 400px) {
+  .door--finale { grid-area: 6 / 3 / span 2 / span 2; }
+  .door-filler--1 { grid-area: 1 / 1; }
+}
+
+@media (min-width: 1024px) {
+  .door--finale { grid-area: 4 / 5 / span 2 / span 2; }
+  .door-filler--2 { grid-area: 1 / 6; }
+  .door-filler--3 { grid-area: 5 / 1; }
 }
 
 .door--finale.is-unlocked,
@@ -551,6 +592,63 @@ body[data-phase='countdown'] .status { color: var(--ice); border-color: rgb(110 
 .playlist-embed .player { display: block; border: 0; border-radius: 12px; }
 
 .site-footer__small { margin-top: 2rem !important; font-size: 0.85rem; }
+
+/* ------------------------------------------------------------ desktop: two columns */
+
+/* Title, status and playlist button on the left; the door grid on the right. */
+@media (min-width: 1024px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    max-width: 1320px;
+    /* A little shorter than the screen, so the footer heading peeks in and hints there's more below. */
+    min-height: calc(100vh - 6.5rem);
+    min-height: calc(100svh - 6.5rem);
+    margin: 0 auto;
+    padding: 2rem clamp(1.5rem, 3vw, 3rem) 1.5rem;
+  }
+
+  .site-header {
+    padding: 0;
+    text-align: left;
+  }
+
+  .title {
+    align-items: flex-start;
+    font-size: clamp(2.9rem, 5.2vw, 5.25rem);
+  }
+
+  .title__small { padding-left: 0.1em; }
+
+  /* "Christmas" / "Tree 🎄" on separate lines. */
+  .title__tree-line { display: block; }
+  .title__tree {
+    display: inline;
+    font-size: 0.8em;
+    text-shadow: none;
+  }
+
+  .banner { margin-left: 0; }
+
+  .calendar { padding: 0; }
+
+  /* 6 columns × 5 rows, so height ≈ width × 5/6. Cap the width by the window height so the
+     whole grid fits on short laptop screens with room for the footer heading below. */
+  .doors {
+    width: 100%;
+    max-width: calc((100vh - 13rem) * 1.2);
+    max-width: calc((100svh - 13rem) * 1.2);
+    min-width: 0;
+    margin: 0 auto;
+    gap: clamp(0.6rem, 1vw, 0.9rem);
+  }
+
+  .door__num { font-size: clamp(1.9rem, 2.7vw, 2.9rem); }
+  .door--finale .door__num { font-size: clamp(3.75rem, 5.5vw, 6rem); }
+  .door--finale .door__panel::before { top: 0.5rem; font-size: 0.6rem; }
+}
 
 /* ------------------------------------------------------------ toast */
 

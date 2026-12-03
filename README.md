@@ -1,6 +1,6 @@
 # Rave Around the Christmas Tree 🎄
 
-*24 drops till Christmas Eve.* An EDM & Hardstyle advent calendar: one Christmas track behind every door, 1–24 December.
+*24 drops until Christmas Eve.* An EDM & Hardstyle advent calendar: one Christmas track behind every door, 1–24 December.
 
 Plain HTML, CSS and vanilla JavaScript. No build step, no dependencies, no API keys.
 Live at `https://<username>.github.io/24-drops/`.

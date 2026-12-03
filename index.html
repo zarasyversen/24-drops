@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rave Around the Christmas Tree · 24 drops till Christmas Eve</title>
+  <title>Rave Around the Christmas Tree · 24 drops until Christmas Eve</title>
   <meta name="description" content="One EDM or Hardstyle Christmas track behind every door, 1–24 December.">
   <meta name="theme-color" content="#07060f">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
   <meta property="og:image" content="./assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rave Around the Christmas Tree: 24 drops till Christmas Eve">
+  <meta property="og:image:alt" content="Rave Around the Christmas Tree: 24 drops until Christmas Eve">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Rave Around the Christmas Tree 🎄">
   <meta name="twitter:description" content="One EDM or Hardstyle Christmas track behind every door, 1–24 December.">
@@ -33,22 +33,23 @@
   <div class="stage-lights" aria-hidden="true"></div>
   <canvas id="snow" aria-hidden="true"></canvas>
 
-  <header class="site-header">
-    <h1 class="title">
-      <span class="title__line">Rave Around</span>
-      <span class="title__line">the Christmas <span class="nowrap">Tree <span class="title__tree" aria-hidden="true">🎄</span></span></span>
-    </h1>
-    <p class="tagline">24 drops till Christmas Eve</p>
-    <p class="status" id="status"></p>
-    <div class="playlist-cta" data-playlist-cta></div>
-  </header>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="title">
+        <span class="title__rave">Rave</span>
+        <span class="title__small">around the</span>
+        <span class="title__main">Christmas <span class="title__tree-line">Tree<span class="title__tree" aria-hidden="true"> 🎄</span></span></span>
+      </h1>
+      <p class="status" id="status"></p>
+      <div class="playlist-cta" data-playlist-cta></div>
+      <p class="banner" id="banner" hidden></p>
+    </header>
 
-  <p class="banner" id="banner" hidden></p>
-
-  <main class="calendar">
-    <h2 class="visually-hidden">The 24 doors</h2>
-    <div class="doors" id="doors"></div>
-  </main>
+    <main class="calendar">
+      <h2 class="visually-hidden">The 24 doors</h2>
+      <div class="doors" id="doors"></div>
+    </main>
+  </div>
 
   <footer class="site-footer">
     <h2 class="site-footer__title">The growing playlist</h2>

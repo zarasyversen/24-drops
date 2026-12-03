@@ -9,9 +9,11 @@ import {
 import { startSnow } from './snow.js';
 
 // A fixed "random" door order, like a real advent calendar.
-// Door 24 (the double-size finale) sits in the middle of the pack.
-const DOOR_ORDER = [7, 15, 2, 20, 11, 4, 18, 9, 23, 1, 13, 24, 6, 16, 3, 21, 10, 14, 5, 19, 8, 22, 12, 17];
-const FILLER_TILES = ['✦', '🎄', '✦']; // decorative, fill the last grid row on wider layouts
+// Door 24 (the double-size finale) comes last: CSS pins it to the bottom-right corner,
+// and keeping it last in the DOM keeps keyboard order matching what you see.
+const DOOR_ORDER = [7, 15, 2, 20, 11, 4, 18, 9, 23, 1, 13, 6, 16, 3, 21, 10, 14, 5, 19, 8, 22, 12, 17, 24];
+// Decorative tiles that sit in the other corners so the grid is a clean rectangle.
+const FILLER_TILES = ['✦', '✦', '✦'];
 const GENRES = ['EDM', 'Hardstyle', 'Hardcore'];
 
 const state = {
@@ -128,7 +130,7 @@ function renderHeader() {
     case 'advent':
       statusEl.textContent = status.daysToChristmasEve === 0
         ? '🎄 Christmas Eve! 🎄'
-        : `${pluralDays(status.daysToChristmasEve)} until Christmas Eve`;
+        : '24 drops until Christmas Eve';
       break;
     case 'wrap':
       statusEl.textContent = '';
