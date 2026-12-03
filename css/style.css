@@ -41,7 +41,7 @@ body {
 a { color: var(--ice); }
 
 :focus-visible {
-  outline: 3px solid var(--ice);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -206,11 +206,11 @@ a { color: var(--ice); }
 
 .btn--ghost {
   background: transparent;
-  border-color: var(--ice);
-  color: var(--ice);
+  border-color: rgb(255 42 95 / 0.75);
+  color: var(--text);
 }
 
-.btn--ghost:hover { box-shadow: 0 0 18px rgb(110 243 255 / 0.4); }
+.btn--ghost:hover { box-shadow: 0 0 18px rgb(255 42 95 / 0.45); }
 
 .btn[aria-disabled='true'] {
   border-color: var(--muted);
@@ -530,7 +530,7 @@ a { color: var(--ice); }
   letter-spacing: 0.02em;
 }
 
-.modal__artist { margin: 0.4rem 0 0; color: var(--ice); font-weight: 600; }
+.modal__artist { margin: 0.4rem 0 0; color: var(--neon-green); font-weight: 600; }
 .modal__note { margin: 0.75rem 0 0; color: var(--text); }
 
 .modal__player { margin-top: 1rem; min-height: 152px; }
@@ -663,12 +663,12 @@ a { color: var(--ice); }
   z-index: 10;
   max-width: calc(100% - 2rem);
   padding: 0.7rem 1.2rem;
-  border: 1px solid var(--ice);
+  border: 1px solid var(--neon-red);
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--text);
   font-weight: 600;
-  box-shadow: 0 0 20px rgb(110 243 255 / 0.3);
+  box-shadow: 0 0 20px rgb(255 42 95 / 0.3);
   opacity: 0;
   transform: translate(-50%, 1rem);
   transition: opacity 200ms ease, transform 200ms ease;
