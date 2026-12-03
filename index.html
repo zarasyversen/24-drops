@@ -4,6 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rave Around the Christmas Tree · 24 drops till Christmas Eve</title>
+  <meta name="description" content="One EDM or Hardstyle Christmas track behind every door, 1–24 December.">
+  <meta name="theme-color" content="#07060f">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Social preview. Some crawlers only accept absolute image URLs: once the repo is live you can
+       swap ./assets/og-image.png for https://<username>.github.io/24-drops/assets/og-image.png -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Rave Around the Christmas Tree">
+  <meta property="og:title" content="Rave Around the Christmas Tree 🎄">
+  <meta property="og:description" content="One EDM or Hardstyle Christmas track behind every door, 1–24 December.">
+  <meta property="og:image" content="./assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rave Around the Christmas Tree: 24 drops till Christmas Eve">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rave Around the Christmas Tree 🎄">
+  <meta name="twitter:description" content="One EDM or Hardstyle Christmas track behind every door, 1–24 December.">
+  <meta name="twitter:image" content="./assets/og-image.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" media="print" onload="this.media='all'">
@@ -30,6 +49,14 @@
     <h2 class="visually-hidden">The 24 doors</h2>
     <div class="doors" id="doors"></div>
   </main>
+
+  <footer class="site-footer">
+    <h2 class="site-footer__title">The growing playlist</h2>
+    <p>A new track joins the playlist every day from 1 to 24 December.</p>
+    <div class="playlist-cta" data-playlist-cta></div>
+    <div class="playlist-embed" id="playlist-embed"></div>
+    <p class="site-footer__small">Made with 🎧 and ❄️. God Jul!</p>
+  </footer>
 
   <dialog class="modal" id="modal" aria-labelledby="modal-title">
     <div class="modal__card">

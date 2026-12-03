@@ -1,10 +1,10 @@
 // Boot: load songs, render the door grid, wire events.
 import {
-  FIRST_DAY, LAST_DAY, getToday, getStatus, isUnlocked, isToday,
+  FIRST_DAY, LAST_DAY, getToday, getStatus, getCalendarYear, isUnlocked, isToday,
   daysUntilUnlock, pluralDays,
 } from './calendar.js';
 import {
-  normalizeTrackId, isPlaceholder, trackUrl, mountPlayer, destroyPlayer,
+  normalizeTrackId, isPlaceholder, trackUrl, playlistUrl, mountPlayer, destroyPlayer,
 } from './player.js';
 import { startSnow } from './snow.js';
 
@@ -18,6 +18,7 @@ const state = {
   today: getToday(),
   data: { year: null, playlistId: '', songs: [] },
   songsByDay: new Map(),
+  opened: new Set(),
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -89,6 +90,29 @@ function validateSongs(songs) {
   return byDay;
 }
 
+// ---------------------------------------------------------------- opened doors (localStorage)
+
+// Storage can throw (private mode, disabled cookies, quota); the site works without it.
+const storageKey = () => `24-drops:opened:${getCalendarYear(state.today, state.data.year)}`;
+
+function loadOpened() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey()) ?? '[]');
+    return new Set(Array.isArray(saved) ? saved.filter(Number.isInteger) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markOpened(day) {
+  state.opened.add(day);
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify([...state.opened].sort((a, b) => a - b)));
+  } catch {
+    /* not remembered this time, and that's fine */
+  }
+}
+
 // ---------------------------------------------------------------- header
 
 function renderHeader() {
@@ -120,6 +144,32 @@ function renderHeader() {
   document.body.dataset.phase = status.phase;
 }
 
+function renderPlaylist() {
+  const id = normalizeTrackId(state.data.playlistId, 'playlist');
+  if (!id) console.warn('[24-drops] playlistId is missing or still a PASTE_ placeholder. The playlist button is disabled.');
+
+  document.querySelectorAll('[data-playlist-cta]').forEach((slot) => {
+    slot.replaceChildren(id
+      ? h('a', { class: 'btn btn--primary', href: playlistUrl(id), target: '_blank', rel: 'noopener' },
+        'Follow the playlist 🔊')
+      : h('span', { class: 'btn btn--ghost', 'aria-disabled': 'true' }, 'Playlist coming soon 🎁'));
+  });
+
+  const embedSlot = $('#playlist-embed');
+  if (id && embedSlot) {
+    embedSlot.replaceChildren(h('iframe', {
+      class: 'player',
+      src: `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`,
+      width: '100%',
+      height: '352',
+      frameborder: '0',
+      loading: 'lazy',
+      allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
+      title: 'Spotify playlist: Rave Around the Christmas Tree',
+    }));
+  }
+}
+
 // ---------------------------------------------------------------- doors
 
 function doorInfo(day) {
@@ -128,7 +178,7 @@ function doorInfo(day) {
     day,
     unlocked,
     today: isToday(day, state.today, state.data.year),
-    opened: false,
+    opened: unlocked && state.opened.has(day),
     daysLeft: daysUntilUnlock(day, state.today, state.data.year),
   };
 }
@@ -191,6 +241,9 @@ function refreshDoors() {
 let toastTimer;
 function toast(message) {
   const el = $('#toast');
+  // The open <dialog> sits in the top layer, so the toast has to live inside it to be seen.
+  const host = modal.open ? modal : document.body;
+  if (el.parentElement !== host) host.append(el);
   el.textContent = message;
   el.classList.add('is-visible');
   clearTimeout(toastTimer);
@@ -216,6 +269,7 @@ function buildCard(day) {
       dayLabel,
       h('h2', { id: 'modal-title', class: 'modal__title' }, 'Coming soon 🎁'),
       h('p', { class: 'modal__note' }, 'This drop is still being wrapped. Check back soon!'),
+      h('div', { class: 'modal__actions' }, shareButton()),
     ];
   }
 
@@ -231,9 +285,60 @@ function buildCard(day) {
       'Hearing a 30s preview? Log in to Spotify in this browser, or open it in the app ↓'),
     h('div', { class: 'modal__actions' },
       h('a', { class: 'btn btn--primary', href: trackUrl(song.trackId), target: '_blank', rel: 'noopener' },
-        'Open in Spotify')),
+        'Open in Spotify'),
+      shareButton()),
   ];
 }
+
+// ---------------------------------------------------------------- share
+
+const canNativeShare = () =>
+  typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
+
+function shareButton() {
+  return h('button', { type: 'button', class: 'btn btn--ghost', 'data-share': true },
+    canNativeShare() ? 'Share' : 'Copy link');
+}
+
+/** Public link to a door, without the ?date= test override. */
+const dayUrl = (day) => `${location.origin}${location.pathname}#day-${day}`;
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Older browsers / insecure contexts: fall back to a hidden textarea.
+    const area = h('textarea', { readonly: true, class: 'visually-hidden' });
+    area.value = text;
+    (modal.open ? modal : document.body).append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    area.remove();
+    return ok;
+  }
+}
+
+async function shareDay(day) {
+  const song = state.songsByDay.get(day);
+  const url = dayUrl(day);
+  const text = song && !song.comingSoon
+    ? `Day ${day} of Rave Around the Christmas Tree: ${song.title} by ${song.artist} 🎄🔊`
+    : `Day ${day} of Rave Around the Christmas Tree 🎄🔊`;
+
+  if (canNativeShare()) {
+    try {
+      await navigator.share({ title: 'Rave Around the Christmas Tree', text, url });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return; // the visitor closed the share sheet
+    }
+  }
+  toast((await copyText(url)) ? 'Copied! 🔗' : `Copy this link: ${url}`);
+}
+
+// ---------------------------------------------------------------- modal
 
 function showCard(day) {
   destroyPlayer(); // never two tracks at once
@@ -247,6 +352,11 @@ function showCard(day) {
 
   if (!modal.open) modal.showModal();
   modal.querySelector('.modal__close').focus();
+
+  markOpened(day);
+  const door = document.getElementById(`door-${day}`);
+  if (door) updateDoor(door);
+  history.replaceState(null, '', `${location.pathname}${location.search}#day-${day}`);
 }
 
 const SWING_MS = 400;
@@ -277,6 +387,7 @@ function closeModal() {
 
 function onModalClosed() {
   destroyPlayer();
+  if (location.hash) history.replaceState(null, '', `${location.pathname}${location.search}`);
   modalBody.replaceChildren();
   delete modal.dataset.day;
   returnFocusTo?.focus();
@@ -299,6 +410,27 @@ function trapFocus(event) {
   }
 }
 
+// ---------------------------------------------------------------- deep links (#day-7)
+
+function openFromHash() {
+  const match = /^#day-(\d{1,2})$/.exec(location.hash);
+  const day = match ? Number(match[1]) : null;
+  const button = day && document.getElementById(`door-${day}`);
+  if (!button) {
+    closeModal();
+    return;
+  }
+  if (button.classList.contains('is-locked')) {
+    closeModal();
+    button.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    button.focus({ preventScroll: true });
+    rejectLockedDoor(button);
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  } else if (Number(modal.dataset.day) !== day) {
+    openDoor(button);
+  }
+}
+
 // ---------------------------------------------------------------- wiring
 
 function onDoorClick(event) {
@@ -314,6 +446,7 @@ function wireModal() {
   modal.addEventListener('click', (event) => {
     // A click on the <dialog> itself (not the card) is a click on the backdrop.
     if (event.target === modal || event.target.closest('[data-close]')) closeModal();
+    else if (event.target.closest('[data-share]')) shareDay(Number(modal.dataset.day));
   });
 }
 
@@ -329,8 +462,13 @@ async function boot() {
   state.data = { year: null, playlistId: '', songs: [], ...(await loadData()) };
   if (!Number.isInteger(state.data.year)) state.data.year = null;
   state.songsByDay = validateSongs(state.data.songs);
+  state.opened = loadOpened();
   renderHeader();
+  renderPlaylist();
   refreshDoors();
+
+  window.addEventListener('hashchange', openFromHash);
+  if (location.hash) openFromHash();
 }
 
 boot();

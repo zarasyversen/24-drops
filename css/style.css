@@ -525,6 +525,33 @@ body[data-phase='countdown'] .status { color: var(--ice); border-color: rgb(110 
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes slide-up { from { transform: translateY(40px); opacity: 0; } }
 
+/* ------------------------------------------------------------ footer */
+
+.site-footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem calc(3rem + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--muted);
+}
+
+.site-footer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-shadow: 0 0 12px rgb(43 255 154 / 0.5);
+}
+
+.site-footer p { margin: 0.5rem 0 0; }
+
+.playlist-embed:not(:empty) { margin-top: 1.5rem; }
+.playlist-embed .player { display: block; border: 0; border-radius: 12px; }
+
+.site-footer__small { margin-top: 2rem !important; font-size: 0.85rem; }
+
 /* ------------------------------------------------------------ toast */
 
 .toast {
