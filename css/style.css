@@ -597,6 +597,20 @@ a { color: var(--ice); }
 
 .site-footer__small { margin-top: 2rem !important; font-size: 0.85rem; }
 
+.site-footer__github { font-size: 0.85rem; }
+
+.site-footer__github a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 24px; /* comfortable tap target (WCAG 2.5.8) */
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-footer__github a:hover { color: var(--text); }
+
 /* ------------------------------------------------------------ desktop: two columns */
 
 /* Title, status and playlist button on the left; the door grid on the right. */
