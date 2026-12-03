@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>24 drops · calendar.js tests</title>
+  <style>
+    body { font: 14px/1.5 ui-monospace, Menlo, monospace; background: #07060f; color: #f3f1ff; padding: 1rem; }
+    .pass { color: #2bff9a; } .fail { color: #ff2a5f; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>calendar.js tests</h1>
+  <p id="summary">Running…</p>
+  <ol id="list"></ol>
+  <script type="module">
+    import { results } from './calendar.test.js';
+    const list = document.getElementById('list');
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.className = r.pass ? 'pass' : 'fail';
+      li.textContent = `${r.pass ? 'PASS' : 'FAIL'}  ${r.name}${r.pass ? '' : `  (got ${r.actual}, expected ${r.expected})`}`;
+      list.append(li);
+    }
+    const failed = results.filter((r) => !r.pass).length;
+    document.getElementById('summary').textContent = `${results.length - failed}/${results.length} passed`;
+    document.getElementById('summary').className = failed ? 'fail' : 'pass';
+  </script>
+</body>
+</html>
