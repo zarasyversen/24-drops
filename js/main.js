@@ -6,6 +6,7 @@ import {
 import {
   normalizeTrackId, isPlaceholder, trackUrl, mountPlayer, destroyPlayer,
 } from './player.js';
+import { startSnow } from './snow.js';
 
 // A fixed "random" door order, like a real advent calendar.
 // Door 24 (the double-size finale) sits in the middle of the pack.
@@ -322,6 +323,8 @@ async function boot() {
   doorsEl.addEventListener('click', onDoorClick);
   doorsEl.addEventListener('animationend', (e) => e.target.classList?.remove('is-shaking'));
   wireModal();
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
+  idle(() => startSnow($('#snow')));
 
   state.data = { year: null, playlistId: '', songs: [], ...(await loadData()) };
   if (!Number.isInteger(state.data.year)) state.data.year = null;
