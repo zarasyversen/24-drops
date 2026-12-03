@@ -61,6 +61,13 @@ Where the spec was open or ambiguous, the AI chose:
   AI suggested keeping one line. I think it looks better.
 - **Scroll hint:** I made the gap at the bottom smaller, so the footer heading peeks in and you can tell
   there's more content to scroll to.
+- **Screen reader testing:** the playlist button now says "Follow the playlist on Spotify", and the doors
+  are announced as "December 3rd door, today, unlocked" instead of "Day 3" (the AI suggested putting
+  the date before "door", so the part that differs between the 24 buttons is heard first). The popup
+  heading also says "December 3rd" instead of "Day 3".
+- **Open in the app:** on my Mac, "Open in Spotify" opened the web player instead of the app. Desktop now
+  has "Open in Spotify app" (a `spotify:` link) and "Open in web player". Phones keep the normal link,
+  which already opens the app.
 
 ## Extract from the conversation
 

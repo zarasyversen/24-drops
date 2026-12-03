@@ -22,6 +22,8 @@ export function normalizeTrackId(value, kind = 'track') {
 
 export const trackUrl = (id) => `https://open.spotify.com/track/${id}`;
 export const playlistUrl = (id) => `https://open.spotify.com/playlist/${id}`;
+/** Opens the Spotify desktop app directly (https links open the web player on a Mac). */
+export const trackAppUrl = (id) => `spotify:track:${id}`;
 
 // Only one embed exists at a time, so two tracks can never play together.
 let currentEmbed = null;

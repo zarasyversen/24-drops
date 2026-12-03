@@ -4,7 +4,7 @@ import {
   daysUntilUnlock, pluralDays,
 } from './calendar.js';
 import {
-  normalizeTrackId, isPlaceholder, trackUrl, playlistUrl, mountPlayer, destroyPlayer,
+  normalizeTrackId, isPlaceholder, trackUrl, trackAppUrl, playlistUrl, mountPlayer, destroyPlayer,
 } from './player.js';
 import { startSnow } from './snow.js';
 
@@ -28,6 +28,17 @@ const doorsEl = $('#doors');
 const modal = $('#modal');
 const modalBody = $('#modal-body');
 let returnFocusTo = null;
+
+/** Extra text for screen readers only. */
+const srOnly = (text) => h('span', { class: 'visually-hidden' }, text);
+const NEW_TAB = ' (opens in a new tab)';
+
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 11 → "11th", 22 → "22nd". */
+function ordinal(n) {
+  const suffixes = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+}
 
 /** Tiny DOM builder: h('p', { class: 'x' }, 'text', childNode). Text is never parsed as HTML. */
 function h(tag, attrs = {}, ...children) {
@@ -153,7 +164,7 @@ function renderPlaylist() {
   document.querySelectorAll('[data-playlist-cta]').forEach((slot) => {
     slot.replaceChildren(id
       ? h('a', { class: 'btn btn--primary', href: playlistUrl(id), target: '_blank', rel: 'noopener' },
-        'Follow the playlist 🔊')
+        'Follow the playlist on Spotify', h('span', { 'aria-hidden': 'true' }, ' 🔊'), srOnly(NEW_TAB))
       : h('span', { class: 'btn btn--ghost', 'aria-disabled': 'true' }, 'Playlist coming soon 🎁'));
   });
 
@@ -185,9 +196,12 @@ function doorInfo(day) {
   };
 }
 
+// Screen readers hear "December 3rd door, today, unlocked": the date comes first because it's what
+// differs between the 24 buttons, and "door" explains what is locked or unlocked.
 function doorLabel(info) {
-  if (!info.unlocked) return `Day ${info.day}, locked, opens in ${pluralDays(info.daysLeft)}`;
-  const parts = [`Day ${info.day}`];
+  const date = `December ${ordinal(info.day)} door`;
+  if (!info.unlocked) return `${date}, locked, opens in ${pluralDays(info.daysLeft)}`;
+  const parts = [date];
   if (info.today) parts.push('today');
   parts.push('unlocked');
   if (info.opened) parts.push('already opened');
@@ -264,7 +278,7 @@ function rejectLockedDoor(button) {
 
 function buildCard(day) {
   const song = state.songsByDay.get(day);
-  const dayLabel = h('p', { class: 'modal__day' }, `Day ${day}`);
+  const dayLabel = h('p', { class: 'modal__day' }, `December ${ordinal(day)}`);
 
   if (!song || song.comingSoon) {
     return [
@@ -285,9 +299,15 @@ function buildCard(day) {
     h('div', { class: 'modal__player', 'data-player': true }),
     h('p', { class: 'modal__hint' },
       'Hearing a 30s preview? Log in to Spotify in this browser, or open it in the app ↓'),
+    // Phones: the https link opens the Spotify app by itself.
+    // Desktop: https opens the web player, so offer the app (spotify: link) first and the web player second.
     h('div', { class: 'modal__actions' },
-      h('a', { class: 'btn btn--primary', href: trackUrl(song.trackId), target: '_blank', rel: 'noopener' },
+      h('a', { class: 'btn btn--primary only-touch', href: trackUrl(song.trackId), target: '_blank', rel: 'noopener' },
         'Open in Spotify'),
+      h('a', { class: 'btn btn--primary only-desktop', href: trackAppUrl(song.trackId) },
+        'Open in Spotify app'),
+      h('a', { class: 'btn btn--ghost only-desktop', href: trackUrl(song.trackId), target: '_blank', rel: 'noopener' },
+        'Open in web player', srOnly(NEW_TAB)),
       shareButton()),
   ];
 }

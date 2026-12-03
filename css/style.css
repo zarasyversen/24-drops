@@ -45,6 +45,10 @@ a { color: var(--ice); }
   outline-offset: 3px;
 }
 
+/* Desktop (mouse/trackpad) vs. touch devices. Hidden variants are also hidden from screen readers. */
+@media (hover: hover) and (pointer: fine) { .only-touch { display: none !important; } }
+@media (hover: none), (pointer: coarse) { .only-desktop { display: none !important; } }
+
 .visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px;
