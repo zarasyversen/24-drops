@@ -248,10 +248,26 @@ function showCard(day) {
   modal.querySelector('.modal__close').focus();
 }
 
-function openDoor(button) {
+const SWING_MS = 400;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let swinging = false;
+
+/** Swings the door open (3D, ~400ms), then slides the card up. */
+async function openDoor(button) {
   const day = Number(button.dataset.day);
-  if (!modal.open) returnFocusTo = button;
+  if (swinging) return;
+  if (!modal.open) {
+    returnFocusTo = button;
+    if (!reducedMotion.matches) {
+      swinging = true;
+      button.classList.add('is-swinging');
+      await new Promise((resolve) => setTimeout(resolve, SWING_MS));
+      swinging = false;
+    }
+  }
   showCard(day);
+  // The door quietly swings shut behind the modal.
+  requestAnimationFrame(() => button.classList.remove('is-swinging'));
 }
 
 function closeModal() {
