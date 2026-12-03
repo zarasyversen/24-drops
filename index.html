@@ -7,7 +7,27 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <main id="app"></main>
+  <div class="stage-lights" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <h1 class="title">
+      <span class="title__line">Rave Around</span>
+      <span class="title__line">the Christmas Tree <span class="title__tree" aria-hidden="true">🎄</span></span>
+    </h1>
+    <p class="tagline">24 drops till Christmas Eve</p>
+    <p class="status" id="status"></p>
+    <div class="playlist-cta" data-playlist-cta></div>
+  </header>
+
+  <p class="banner" id="banner" hidden></p>
+
+  <main class="calendar">
+    <h2 class="visually-hidden">The 24 doors</h2>
+    <div class="doors" id="doors"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
