@@ -1,6 +1,6 @@
 // Boot: load songs, render the door grid, wire events.
 import {
-  FIRST_DAY, LAST_DAY, getToday, getStatus, getCalendarYear, isUnlocked, isToday,
+  FIRST_DAY, LAST_DAY, getDateOverride, startOfDay, getStatus, getCalendarYear, isUnlocked, isToday,
   daysUntilUnlock, pluralDays,
 } from './calendar.js';
 import {
@@ -16,8 +16,11 @@ const DOOR_ORDER = [7, 15, 2, 20, 11, 4, 18, 9, 23, 1, 13, 6, 16, 3, 21, 10, 14,
 const FILLER_TILES = ['✦', '✦', '✦'];
 const GENRES = ['EDM', 'Hardstyle', 'Hardcore'];
 
+// The ?date=YYYY-MM-DD test override, read once (null when absent or invalid).
+const dateOverride = getDateOverride(location.search);
+
 const state = {
-  today: getToday(),
+  today: dateOverride ?? startOfDay(new Date()),
   data: { year: null, playlistId: '', songs: [] },
   songsByDay: new Map(),
   opened: new Set(),
@@ -453,6 +456,36 @@ function openFromHash() {
   }
 }
 
+// ---------------------------------------------------------------- midnight
+
+/** Moves "today" on if the date has changed, e.g. in a tab left open overnight. */
+function refreshToday() {
+  const today = startOfDay(new Date());
+  if (today.getTime() === state.today.getTime()) return;
+  const oldKey = storageKey();
+  state.today = today;
+  if (storageKey() !== oldKey) state.opened = loadOpened();
+  renderHeader();
+  refreshDoors();
+}
+
+/** Re-checks the date at local midnight and whenever the tab comes back into view. */
+function watchMidnight() {
+  if (dateOverride) return; // a test date stays fixed
+  let timer;
+  const check = () => {
+    refreshToday();
+    clearTimeout(timer);
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    // Timers stall in background tabs and on sleeping laptops, hence the visibility checks below.
+    timer = setTimeout(check, nextMidnight - now + 1000);
+  };
+  document.addEventListener('visibilitychange', () => document.hidden || check());
+  window.addEventListener('pageshow', (event) => event.persisted && check());
+  check();
+}
+
 // ---------------------------------------------------------------- wiring
 
 // Until songs.json has loaded, a door click is remembered and handled once the data arrives.
@@ -500,6 +533,7 @@ async function boot() {
   renderPlaylist();
   refreshDoors();
   dataReady = true;
+  watchMidnight();
 
   window.addEventListener('hashchange', openFromHash);
   if (location.hash) openFromHash();
