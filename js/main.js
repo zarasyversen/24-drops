@@ -455,11 +455,21 @@ function openFromHash() {
 
 // ---------------------------------------------------------------- wiring
 
+// Until songs.json has loaded, a door click is remembered and handled once the data arrives.
+// Opening a door earlier would show "Coming soon" for a real track and overwrite the saved ✓s.
+let dataReady = false;
+let pendingDoor = null;
+
+function handleDoor(button) {
+  if (button.classList.contains('is-locked')) rejectLockedDoor(button);
+  else openDoor(button);
+}
+
 function onDoorClick(event) {
   const button = event.target.closest('.door');
   if (!button) return;
-  if (button.classList.contains('is-locked')) rejectLockedDoor(button);
-  else openDoor(button);
+  if (dataReady) handleDoor(button);
+  else pendingDoor = button;
 }
 
 function wireModal() {
@@ -473,6 +483,7 @@ function wireModal() {
 }
 
 async function boot() {
+  const dataPromise = loadData(); // start the fetch before rendering
   renderHeader();
   renderDoors();
   doorsEl.addEventListener('click', onDoorClick);
@@ -481,16 +492,19 @@ async function boot() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
   idle(() => startSnow($('#snow')));
 
-  state.data = { year: null, playlistId: '', songs: [], ...(await loadData()) };
+  state.data = { year: null, playlistId: '', songs: [], ...(await dataPromise) };
   if (!Number.isInteger(state.data.year)) state.data.year = null;
   state.songsByDay = validateSongs(state.data.songs);
   state.opened = loadOpened();
   renderHeader();
   renderPlaylist();
   refreshDoors();
+  dataReady = true;
 
   window.addEventListener('hashchange', openFromHash);
   if (location.hash) openFromHash();
+  else if (pendingDoor) handleDoor(pendingDoor);
+  pendingDoor = null;
 }
 
 boot();
